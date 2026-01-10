@@ -1,0 +1,27 @@
+[project]
+name = "roman-roads"
+version = "0.1.0"
+description = "Glow maps of the Roman road network with GeoPandas, Matplotlib and Pillow."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "contextily",
+    "geopandas",
+    "matplotlib",
+    "pillow",
+    "requests",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel",
+    "jupyterlab",
+    "nbconvert",
+]
+
+[tool.uv]
+package = false
+# Resolve only releases available at this date, so uv.lock stays reproducible.
+# Move it forward (then `uv lock`) to upgrade.
+exclude-newer = "2026-01-10T00:00:00Z"
