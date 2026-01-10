@@ -153,55 +153,44 @@ venv.bak/
 
 # mkdocs documentation
 /site
+# Project-specific additions
+# Ignore generated images and HTML exports from notebooks
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.html
+# ...except the small previews, the light interactive maps and the web app pages
+!examples/phase1/previews/*.jpg
+!examples/phase1/interactive/*.html
+!web/*.html
+# the Python template ignores lib/; the web app keeps its code in web/src/lib
+!web/src/lib/
 
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
+# macOS
+.DS_Store
 
-# Pyre type checker
-.pyre/
+# VS Code workspace settings
+.vscode/
 
-# pytype static type analyzer
-.pytype/
+# Notebook save variants
+*.ipynb_save
+blog/*
 
-# Cython debug symbols
-cython_debug/
+# ---- project (raw data is downloaded by scripts, see DATA_SOURCES.md)
+data/
+notebooks/archive/
+*.ipynb_save
+*.docx
+~$*
+PHASE1_*.md
+READY_TO_PUSH.md
+# Kepler.gl export: 11 MB and embeds a Google Analytics snippet
+examples/phase1/interactive/roman_roads_kepler.html
+.DS_Store
+# large phase 1 outputs stay local (small previews are in examples/phase1/previews)
+examples/phase1/*.png
+examples/phase1/interactive/roman_roads_full_*.html
 
-# PyCharm
-#  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
-#  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
-#  and can be added to the global gitignore or merged into this file.  For a more nuclear
-#  option (not recommended) you can uncomment the following to ignore the entire idea folder.
-#.idea/
-
-# Abstra
-# Abstra is an AI-powered process automation framework.
-# Ignore directories containing user credentials, local state, and settings.
-# Learn more at https://abstra.io/docs
-.abstra/
-
-# Visual Studio Code
-#  Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore 
-#  that can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
-#  and can be added to the global gitignore or merged into this file. However, if you prefer, 
-#  you could uncomment the following to ignore the entire vscode folder
-# .vscode/
-
-# Ruff stuff:
-.ruff_cache/
-
-# PyPI configuration file
-.pypirc
-
-# Cursor
-#  Cursor is an AI-powered code editor. `.cursorignore` specifies files/directories to
-#  exclude from AI features like autocomplete and code analysis. Recommended for sensitive data
-#  refer to https://docs.cursor.com/context/ignore-files
-.cursorignore
-.cursorindexingignore
-
-# Marimo
-marimo/_static/
-marimo/_lsp/
-__marimo__/
+# Headless notebook runs (scripts/nbconvert_headless.sh)
+*.executed.ipynb
