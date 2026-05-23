@@ -13,6 +13,7 @@ from pathlib import Path
 import zipfile
 import sys
 
+
 def download_file(url: str, dest: Path, desc: str = "file"):
     """Download a file with progress indication."""
     print(f"Downloading {desc}...")
@@ -22,20 +23,21 @@ def download_file(url: str, dest: Path, desc: str = "file"):
     response = requests.get(url, stream=True)
     response.raise_for_status()
 
-    total_size = int(response.headers.get('content-length', 0))
+    total_size = int(response.headers.get("content-length", 0))
     dest.parent.mkdir(parents=True, exist_ok=True)
 
-    with open(dest, 'wb') as f:
+    with open(dest, "wb") as f:
         downloaded = 0
         for chunk in response.iter_content(chunk_size=8192):
             f.write(chunk)
             downloaded += len(chunk)
             if total_size:
                 percent = (downloaded / total_size) * 100
-                print(f"  Progress: {percent:.1f}%", end='\r')
+                print(f"  Progress: {percent:.1f}%", end="\r")
 
     print(f"\n  ✓ Downloaded {desc}")
     return dest
+
 
 def download_harvard_dataverse():
     """
@@ -45,12 +47,14 @@ def download_harvard_dataverse():
     Users need to manually download from:
     https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/TI0KAU
     """
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("Harvard Dataverse - Roman Roads v2008")
-    print("="*70)
+    print("=" * 70)
     print("\nUnfortunately, Harvard Dataverse requires manual download.")
     print("\nSteps:")
-    print("1. Visit: https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/TI0KAU")
+    print(
+        "1. Visit: https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/TI0KAU"
+    )
     print("2. Click 'Access Dataset' → 'Original Format ZIP'")
     print("3. Extract to: data/harvard/")
     print("\nFiles you should have:")
@@ -60,6 +64,7 @@ def download_harvard_dataverse():
     print("  - roman_roads_v2008.shx")
     print("  - roman_roads_v2008.sbn")
 
+
 def download_awmc_github():
     """
     Download AWMC geodata from GitHub (alternative source).
@@ -67,19 +72,14 @@ def download_awmc_github():
     The AWMC geodata collection is available on GitHub.
     This is the Barrington Atlas roads dataset.
     """
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("AWMC GitHub - Barrington Atlas Roads")
-    print("="*70)
+    print("=" * 70)
 
     # AWMC geodata repository
     base_url = "https://raw.githubusercontent.com/AWMC/geodata/master/cultural-data/ba_roads"
 
-    files = [
-        "ba_roads.shp",
-        "ba_roads.dbf",
-        "ba_roads.prj",
-        "ba_roads.shx"
-    ]
+    files = ["ba_roads.shp", "ba_roads.dbf", "ba_roads.prj", "ba_roads.shx"]
 
     dest_dir = Path("data/awmc")
     dest_dir.mkdir(parents=True, exist_ok=True)
@@ -100,24 +100,26 @@ def download_awmc_github():
         print("  cp geodata/cultural-data/ba_roads/* data/awmc/")
         return False
 
+
 def download_itinere():
     """Print where to download the Itiner-e dataset (2025)."""
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("Itiner-e Dataset (2025)")
-    print("="*70)
+    print("=" * 70)
     print("\nItiner-e is a high-resolution dataset published in Scientific Data (2025).")
     print("Each road segment has a certainty level: certain, conjectured or hypothetical.")
     print("\nDownload from:")
     print("  https://itiner-e.org/route-segments/download")
     print("  or Zenodo: https://doi.org/10.5281/zenodo.17122148")
 
+
 def verify_shapefile_components():
     """
     Explain what each shapefile component does.
     """
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("Understanding Shapefile Components")
-    print("="*70)
+    print("=" * 70)
     print("""
 A "shapefile" is actually a collection of files:
 
@@ -142,10 +144,11 @@ MINIMUM TO WORK:
 The .shp file alone is NOT enough!
 """)
 
+
 def main():
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("Roman Roads Data Download Script")
-    print("="*70)
+    print("=" * 70)
 
     print("\nAvailable datasets:\n")
     print("1. Harvard Dataverse (manual download) - Current default")
@@ -156,31 +159,32 @@ def main():
 
     choice = input("\nEnter choice (1-5) or 'q' to quit: ").strip()
 
-    if choice == '1':
+    if choice == "1":
         download_harvard_dataverse()
-    elif choice == '2':
+    elif choice == "2":
         download_awmc_github()
-    elif choice == '3':
+    elif choice == "3":
         download_itinere()
-    elif choice == '4':
+    elif choice == "4":
         verify_shapefile_components()
-    elif choice == '5':
+    elif choice == "5":
         download_harvard_dataverse()
         download_awmc_github()
         download_itinere()
         verify_shapefile_components()
-    elif choice.lower() == 'q':
+    elif choice.lower() == "q":
         print("Goodbye!")
         return
     else:
         print("Invalid choice")
         return 1
 
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("Done!")
-    print("="*70)
+    print("=" * 70)
 
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

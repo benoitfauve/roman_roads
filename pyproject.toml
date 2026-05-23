@@ -18,10 +18,24 @@ dev = [
     "ipykernel",
     "jupyterlab",
     "nbconvert",
+    "black[jupyter]",
 ]
 
 [tool.uv]
 package = false
 # Resolve only releases available at this date, so uv.lock stays reproducible.
 # Move it forward (then `uv lock`) to upgrade.
-exclude-newer = "2026-01-10T00:00:00Z"
+exclude-newer = "2026-05-23T00:00:00Z"
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+extend-exclude = '''
+(
+    ^/data/
+  | ^/web/
+  | ^/notebooks/archive/
+  | ^/notebooks/roman_roads\.ipynb
+  | ^/notebooks/phase1_03_pillow_blur\.ipynb
+)
+'''
