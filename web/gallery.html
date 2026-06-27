@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Viae: phase 1</title>
+    <meta name="description" content="Phase 1 of the Roman roads project: static glow renders, Folium maps, notebooks and data sources." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #07080b;
+        --panel: #0c0e13;
+        --line: #262a35;
+        --text: #e9edf5;
+        --muted: #9aa3b5;
+        --gold: #f5c04a;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.55 Inter,
+          system-ui,
+          sans-serif;
+      }
+      a {
+        color: var(--gold);
+      }
+      header {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px 16px 0;
+      }
+      .back {
+        font-size: 13px;
+      }
+      h1 {
+        font:
+          700 28px Cinzel,
+          serif;
+        color: var(--gold);
+        letter-spacing: 0.08em;
+        margin: 6px 0 4px;
+      }
+      header p {
+        color: var(--muted);
+        margin: 0 0 14px;
+        max-width: 780px;
+      }
+      [role="tablist"] {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--line);
+        overflow-x: auto;
+      }
+      [role="tab"] {
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: var(--muted);
+        font:
+          600 14px Inter,
+          sans-serif;
+        padding: 10px 14px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      [role="tab"][aria-selected="true"] {
+        color: var(--gold);
+        border-bottom-color: var(--gold);
+      }
+      [role="tab"]:focus-visible,
+      .info:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 18px 16px 60px;
+      }
+      [role="tabpanel"][hidden] {
+        display: none;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .card.wide {
+        grid-column: 1 / -1;
+      }
+      .card img {
+        width: 100%;
+        display: block;
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+      .card-head h3 {
+        margin: 0;
+        font-size: 14px;
+      }
+      .card-head .meta {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .info {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: #151821;
+        color: var(--gold);
+        font:
+          italic 700 13px Georgia,
+          serif;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      .info[aria-expanded="true"] {
+        background: var(--gold);
+        color: #120d02;
+      }
+      .info-text {
+        padding: 0 12px 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .info-text[hidden] {
+        display: none;
+      }
+      .info-text code {
+        color: var(--text);
+      }
+      .maps {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 16px;
+        min-height: 70vh;
+      }
+      .map-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .map-list .card {
+        cursor: pointer;
+      }
+      .map-list .card[aria-current="true"] {
+        border-color: var(--gold);
+      }
+      .map-list .card-head h3 button {
+        all: unset;
+        cursor: pointer;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        min-height: 70vh;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #111;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      td .info-text {
+        padding: 6px 0 0;
+      }
+      @media (max-width: 760px) {
+        .maps {
+          grid-template-columns: 1fr;
+        }
+        iframe {
+          min-height: 60vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="back" href="./">Back to the app</a>
+      <h1>Phase 1</h1>
+      <p>
+        The first round, 2025: reproduce a glowing map of Roman roads in Python, from the 2008 DARMC dataset, with GeoPandas, Matplotlib and
+        Pillow, then a few interactive maps with Folium. Click a small <b>i</b> for what each item is and how it was made.
+      </p>
+      <div role="tablist" aria-label="Phase 1 sections">
+        <button role="tab" id="tab-renders" aria-controls="renders" aria-selected="true">Renders</button>
+        <button role="tab" id="tab-maps" aria-controls="maps" aria-selected="false" tabindex="-1">Interactive maps</button>
+        <button role="tab" id="tab-notebooks" aria-controls="notebooks" aria-selected="false" tabindex="-1">Notebooks</button>
+        <button role="tab" id="tab-data" aria-controls="data" aria-selected="false" tabindex="-1">Data</button>
+      </div>
+    </header>
+
+    <main>
+      <section role="tabpanel" id="renders" aria-labelledby="tab-renders">
+        <div class="grid">
+          <article class="card wide">
+            <a href="gallery/roman_roads_golden_glow.jpg"
+              ><img src="gallery/roman_roads_golden_glow.jpg" alt="Roman road network as golden glowing lines on black" loading="lazy"
+            /></a>
+            <div class="card-head">
+              <div>
+                <h3>Golden glow</h3>
+                <span class="meta">Matplotlib, 4 passes</span>
+              </div>
+              <button class="info" aria-expanded="false" aria-label="About this render">i</button>
+            </div>
+            <div class="info-text" hidden>
+              Every road is drawn four times on a black background: wide and almost transparent first, then narrower and brighter, ending
+              with a thin bright core. Overlapping halos add up where roads are dense, which gives the neon look. Roads reprojected to Web
+              Mercator with GeoPandas; original render 6451 x 5544 px (this is a reduced preview). Notebook:
+              <code>phase1_02_golden_glow.ipynb</code>.
+            </div>
+          </article>
+          <article class="card wide">
+            <a href="gallery/roman_roads_soft_glow.jpg"
+              ><img src="gallery/roman_roads_soft_glow.jpg" alt="Roman road network with a soft blurred halo" loading="lazy"
+            /></a>
+            <div class="card-head">
+              <div>
+                <h3>Soft glow</h3>
+                <span class="meta">Matplotlib + Pillow blur</span>
+              </div>
+              <button class="info" aria-expanded="false" aria-label="About this render">i</button>
+            </div>
+            <div class="info-text" hidden>
+              The wide passes are rendered to an image, blurred with a Gaussian filter in Pillow (<code>ImageFilter.GaussianBlur</code>),
+              then the sharp core is composited on top. Softer halos than the line passes alone, at the cost of an extra raster step.
+            </div>
+          </article>
+          <article class="card">
+            <img src="gallery/paris_region_glow.jpg" alt="Roads around Paris, glow style" loading="lazy" />
+            <div class="card-head">
+              <div>
+                <h3>Paris region, glow</h3>
+                <span class="meta">clip around Lutetia</span>
+              </div>
+              <button class="info" aria-expanded="false" aria-label="About this render">i</button>
+            </div>
+            <div class="info-text" hidden>
+              The same style on a regional clip: roads intersected with a box around Paris before drawing, so line widths can be thicker at
+              this scale. The "c. 200 AD" in the titles comes from the DARMC dataset's reference date.
+            </div>
+          </article>
+          <article class="card">
+            <img src="gallery/paris_orleans_chartres_map.jpg" alt="Roads between Paris, Orleans and Chartres with labels" loading="lazy" />
+            <div class="card-head">
+              <div>
+                <h3>Paris, Orleans, Chartres</h3>
+                <span class="meta">labelled</span>
+              </div>
+              <button class="info" aria-expanded="false" aria-label="About this render">i</button>
+            </div>
+            <div class="info-text" hidden>
+              The roads I grew up near. City markers placed by hand. This view started the alignment question: overlaid on a modern map, the
+              2008 roads meet a few km west of Chartres. See the app's 2008 vs 2025 mode and the "2008 roads" switch.
+            </div>
+          </article>
+          <article class="card">
+            <img src="gallery/paris_region_simple.jpg" alt="Roads around Paris, plain style" loading="lazy" />
+            <div class="card-head">
+              <div>
+                <h3>Paris region, plain</h3>
+                <span class="meta">single pass</span>
+              </div>
+              <button class="info" aria-expanded="false" aria-label="About this render">i</button>
+            </div>
+            <div class="info-text" hidden>One line pass, no glow: the baseline to compare the glow passes against.</div>
+          </article>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="maps" aria-labelledby="tab-maps" hidden>
+        <div class="maps">
+          <div class="map-list" id="map-list"></div>
+          <iframe id="map-frame" title="Selected phase 1 map" loading="lazy"></iframe>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="notebooks" aria-labelledby="tab-notebooks" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Notebook</th>
+                <th>What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>phase1_01_geopandas_basics.ipynb</code></td>
+                <td>
+                  Load the shapefile, inspect fields and coordinate system, reproject, first plain plot.
+                  <button class="info" aria-expanded="false" aria-label="More about this notebook">i</button>
+                  <div class="info-text" hidden>
+                    A shapefile is several files (<code>.shp</code> geometry, <code>.dbf</code> attributes, <code>.prj</code> projection,
+                    <code>.shx</code> index). The DARMC file is in Lambert conformal conic on the ED50 datum, so it must be reprojected
+                    before plotting on web maps.
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><code>phase1_02_golden_glow.ipynb</code></td>
+                <td>
+                  The glow renders: multi-pass Matplotlib lines, then the Pillow blur variant.
+                  <button class="info" aria-expanded="false" aria-label="More about this notebook">i</button>
+                  <div class="info-text" hidden>
+                    Produces both renders in the first tab. Outputs are stripped in the repository; reduced images are under
+                    <code>examples/phase1/previews</code>.
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><code>phase1_04_final_style.ipynb</code></td>
+                <td>
+                  Regional clips (Paris, Orleans, Chartres), labels, final colours.
+                  <button class="info" aria-expanded="false" aria-label="More about this notebook">i</button>
+                  <div class="info-text" hidden>Clip with a bounding box, optionally add a contextily basemap, export at high DPI.</div>
+                </td>
+              </tr>
+              <tr>
+                <td><code>roman_roads.ipynb</code></td>
+                <td>
+                  The walkthrough notebook that ties the steps together, plus the Folium exports.
+                  <button class="info" aria-expanded="false" aria-label="More about this notebook">i</button>
+                  <div class="info-text" hidden>
+                    Folium writes self-contained HTML pages: Leaflet from a CDN, the roads embedded as GeoJSON, tiles from OpenStreetMap,
+                    Esri or CARTO.
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="color: var(--muted); font-size: 13px">
+          Notebooks are in the <a href="https://github.com/benoitfauve/roman_roads/tree/main/notebooks">repository</a>.
+        </p>
+      </section>
+
+      <section role="tabpanel" id="data" aria-labelledby="tab-data" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dataset</th>
+                <th>Used for</th>
+                <th>Licence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  DARMC Roman Road Network (version 2008)
+                  <button class="info" aria-expanded="false" aria-label="More about this dataset">i</button>
+                  <div class="info-text" hidden>
+                    McCormick, Huang, Zambotti, Lavash, Harvard Dataverse,
+                    <a href="https://doi.org/10.7910/DVN/TI0KAU">doi:10.7910/DVN/TI0KAU</a>. 7,154 lines, about 190,000 km, digitised from
+                    the Barrington Atlas at 1:150,000 to 1:1,000,000. Its own notes: "not intended for high-resolution spatial analysis". No
+                    dates (the PERIOD field is empty).
+                  </div>
+                </td>
+                <td>All phase 1 renders and maps</td>
+                <td>CC BY-NC 3.0</td>
+              </tr>
+              <tr>
+                <td>
+                  Itiner-e static version 2024
+                  <button class="info" aria-expanded="false" aria-label="More about this dataset">i</button>
+                  <div class="info-text" hidden>
+                    de Soto, Pažout, Brughmans et al. (2025), Scientific Data 12, 1731,
+                    <a href="https://doi.org/10.5281/zenodo.17122148">doi:10.5281/zenodo.17122148</a>. 14,769 segments, about 299,000 km,
+                    with certainty, slope, itinerary and, for some roads, construction and end dates. Not used in phase 1; the app is built
+                    on it.
+                  </div>
+                </td>
+                <td>The Viae app</td>
+                <td>CC BY 4.0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // ---- tabs (the hash keeps the selected tab)
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      const select = (tab, focus) => {
+        for (const t of tabs) {
+          const on = t === tab;
+          t.setAttribute("aria-selected", on);
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+        }
+        if (focus) tab.focus();
+        history.replaceState(null, "", "#" + tab.getAttribute("aria-controls"));
+        if (tab.id === "tab-maps") loadMap(current);
+      };
+      tabs.forEach((t, i) => {
+        t.addEventListener("click", () => select(t));
+        t.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") select(tabs[(i + 1) % tabs.length], true);
+          if (e.key === "ArrowLeft") select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+        });
+      });
+
+      // ---- "i" buttons
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest(".info");
+        if (!b) return;
+        e.stopPropagation();
+        const text = b.parentElement.classList.contains("card-head")
+          ? b.closest(".card").querySelector(".info-text")
+          : b.nextElementSibling;
+        const open = b.getAttribute("aria-expanded") !== "true";
+        b.setAttribute("aria-expanded", open);
+        text.hidden = !open;
+      });
+
+      // ---- interactive maps: list on the left, the selected map in a frame
+      const MAPS = [
+        {
+          file: "roman_roads_folium_basic.html",
+          title: "Basic",
+          meta: "OpenStreetMap tiles",
+          info: "Folium map with the DARMC roads as GeoJSON over OpenStreetMap. If the tiles show 'Access blocked', open it in a normal browser tab: OpenStreetMap blocks tile requests from embedded app views.",
+        },
+        {
+          file: "roman_roads_folium_satellite.html",
+          title: "Satellite",
+          meta: "Esri World Imagery",
+          info: "Same roads over Esri satellite imagery: useful to look for field boundaries and tracks that still follow a Roman line, and to see the alignment gaps of the 2008 data.",
+        },
+        {
+          file: "roman_roads_folium_interactive.html",
+          title: "Interactive",
+          meta: "layer switcher, minimap, fullscreen",
+          info: "Several basemaps (OpenStreetMap, Esri imagery and topo, CARTO light and dark) with a layer control, a minimap and a fullscreen button.",
+        },
+        {
+          file: "roman_roads_heatmap.html",
+          title: "Density heatmap",
+          meta: "CARTO dark",
+          info: "Road density as a heatmap of points sampled along the roads (Leaflet.heat). Dense areas are partly where the network was best documented.",
+        },
+      ];
+      let current = 0;
+      const list = document.getElementById("map-list");
+      const frame = document.getElementById("map-frame");
+      function loadMap(i) {
+        current = i;
+        if (frame.dataset.file !== MAPS[i].file) {
+          frame.src = "legacy/" + MAPS[i].file;
+          frame.dataset.file = MAPS[i].file;
+        }
+        [...list.children].forEach((c, k) => c.setAttribute("aria-current", k === i));
+      }
+      MAPS.forEach((m, i) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `<div class="card-head"><div><h3><button>${m.title}</button></h3><span class="meta">${m.meta}</span></div><button class="info" aria-expanded="false" aria-label="About this map">i</button></div><div class="info-text" hidden>${m.info} <a href="legacy/${m.file}" target="_blank" rel="noopener">Open in a new tab</a>.</div>`;
+        card.addEventListener("click", (e) => {
+          if (!e.target.closest(".info, a")) loadMap(i);
+        });
+        list.append(card);
+      });
+
+      const start = tabs.find((t) => "#" + t.getAttribute("aria-controls") === location.hash) ?? tabs[0];
+      select(start);
+    </script>
+  </body>
+</html>

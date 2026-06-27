@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Viae: Roman roads, eleven ways</title>
+    <meta
+      name="description"
+      content="Interactive maps of the Roman road network: glow, dataset comparison, travel time, network centrality, metro diagram, Peutinger scroll."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@1&family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body data-kind="map">
+    <div id="stage">
+      <div id="map"></div>
+      <canvas id="canvas" hidden></canvas>
+    </div>
+
+    <header id="top">
+      <a class="brand" href="#glow" aria-label="Viae home"><span>VIAE</span><small>Roman roads, eleven ways</small></a>
+      <nav id="modes" aria-label="Display modes"></nav>
+      <div class="top-actions">
+        <button id="search" class="icon-btn" title="Search cities and modes (/ or Ctrl+K)">Search <kbd>/</kbd></button>
+        <button id="about-open" class="icon-btn" title="Sources and credits (?)">About</button>
+      </div>
+    </header>
+
+    <aside id="panel" aria-label="Mode controls">
+      <button id="panel-toggle" class="panel-toggle" title="Hide or show the panel (P)" aria-label="Toggle panel"></button>
+      <div class="panel-head">
+        <h2 id="mode-title"></h2>
+        <p id="mode-blurb"></p>
+      </div>
+      <div id="panel-body"></div>
+    </aside>
+
+    <div id="loading">
+      <div class="spinner"></div>
+      <span>Loading...</span>
+    </div>
+    <div id="tooltip" role="status"></div>
+    <div id="toast" role="status"></div>
+
+    <div id="palette" hidden>
+      <div class="palette-box" role="dialog" aria-label="Search">
+        <input type="text" placeholder="City or mode..." aria-label="Search" />
+        <ul></ul>
+      </div>
+    </div>
+
+    <dialog id="about">
+      <h2>About Viae</h2>
+      <p>
+        Viae was born out of curiosity, not domain expertise. I am an engineer who works on speech technology, not a historian or an
+        archaeologist. A few years ago a glowing map of Roman roads went round social media; I wanted to know where the data came from and
+        whether I could draw it myself. This app is where that question led: eleven ways of looking at the same network, from a glow map to
+        a bit of network maths.
+      </p>
+      <p>
+        Everything here rests on the work of the scholars and mapmakers listed below. If a view looks wrong, the fault is mine, not theirs.
+        The app was built with the help of a coding agent (Claude Code), which wrote most of the code under my direction and review.
+      </p>
+      <p>
+        Keys <kbd>1</kbd> to <kbd>0</kbd> and <kbd>T</kbd> switch modes, <kbd>/</kbd> searches, <kbd>P</kbd> hides the panel,
+        <kbd>C</kbd> the city names, <kbd>B</kbd> changes the basemap, <kbd>O</kbd> shows the 2008 roads. The code is on
+        <a href="https://github.com/benoitfauve/roman_roads">GitHub</a>.
+      </p>
+      <p id="about-stats"></p>
+      <h3>Credits</h3>
+      <p>
+        The research, the data and the best tools for studying Roman roads come from the people below. For serious use, go to the source.
+      </p>
+      <ul>
+        <li>
+          <b>Itiner-e, the digital atlas of ancient roads</b>: Brughmans, T., de Soto, P., Pažout, A. and Bjerregaard Vahlstrup, P. (2024),
+          <a href="https://itiner-e.org">itiner-e.org</a> (<a href="https://itiner-e.org/about">about and citation</a>). Its own map already
+          offers route finding by foot, ox cart and donkey, 3D terrain, satellite imagery and a comparison with modern roads: the travel
+          wave, ride and "Roman under modern" modes here are small experiments next to it, not replacements.
+        </li>
+        <li>
+          Dataset paper: de Soto, P., Pažout, A., Brughmans, T. et al. (2025),
+          <a href="https://doi.org/10.1038/s41597-025-06140-z">Itiner-e: A high-resolution dataset of roads of the Roman Empire</a>,
+          Scientific Data 12, 1731. Static version 2024 on Zenodo,
+          <a href="https://doi.org/10.5281/zenodo.17122148">doi:10.5281/zenodo.17122148</a>, CC BY 4.0. Used here, simplified and converted
+          for display.
+        </li>
+        <li>
+          News coverage: Kavanagh, K. (2025),
+          <a href="https://www.nature.com/articles/d41586-025-03626-z"
+            >'Google Maps' for Roman roads reveals vast extent of ancient network</a
+          >, Nature, 6 November 2025.
+        </li>
+        <li>
+          <b>DARMC Roman Road Network (version 2008)</b>: McCormick, M., Huang, G., Zambotti, G., Lavash, J., Harvard Dataverse,
+          <a href="https://doi.org/10.7910/DVN/TI0KAU">doi:10.7910/DVN/TI0KAU</a>, digitised from the Barrington Atlas of the Greek and
+          Roman World. CC BY-NC 3.0, non-commercial use.
+        </li>
+        <li>
+          <b>The map that started this project</b>: "Roads of the Roman Empire, circa 200 AD" by
+          <a href="https://x.com/researchremora/status/1710725613202378943/photo/1">@researchremora</a> (October 2023), shared by
+          <a href="https://brilliantmaps.com/roads-of-the-roman-empire/">Brilliant Maps</a> (September 2024) and widely reshared on Reddit
+          (r/MapPorn), Instagram and X. I first saw it shared by <a href="https://x.com/simongerman600">@simongerman600</a>, on X (October
+          2023) and again <a href="https://bsky.app/profile/simongerman600.bsky.social/post/3lz2jnhuogo23">on Bluesky</a> (September 2025).
+        </li>
+        <li>
+          Other maps made from the same DARMC 2008 data, for example "Roman Roads" by @joewdavies for the #30DayMapChallenge (<a
+            href="https://www.reddit.com/media?url=https%3A%2F%2Fi.redd.it%2Fil9603y0pvz51.jpg"
+            >shared on Reddit</a
+          >).
+        </li>
+        <li>
+          Sasha Trubetskoy, <a href="https://sashamaps.net/maps/roman-roads-index/">Roman roads in the style of a subway map</a> (2017): the
+          hand-drawn original that the metro mode tries to generate automatically.
+        </li>
+        <li>
+          Scheidel, W. and Meeks, E.,
+          <a href="https://orbis.stanford.edu">ORBIS, the Stanford Geospatial Network Model of the Roman World</a>: travel time and cost
+          with roads, rivers and sea, far beyond the road-only model used here.
+        </li>
+        <li><a href="https://omnesviae.org">Omnes Viae</a>: a Roman route planner based on the Tabula Peutingeriana.</li>
+        <li><b>Pleiades</b> gazetteer for city positions, <a href="https://pleiades.stoa.org">pleiades.stoa.org</a>, CC BY 3.0.</li>
+        <li><b>Natural Earth</b> land polygons, public domain.</li>
+        <li>
+          Modern basemaps: Esri (World Dark Gray, World Imagery), OpenStreetMap contributors. Terrain: Mapzen terrarium tiles on AWS Open
+          Data.
+        </li>
+      </ul>
+      <p><a href="gallery.html">Phase 1: renders, Folium maps, notebooks and data</a></p>
+      <button id="about-close" class="btn">Close</button>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
