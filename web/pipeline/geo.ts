@@ -1,4 +1,4 @@
-/** Small geometry helpers: distances, simplification, rounding. */
+/** Small geometry helpers: distances, rounding, resampling, a point grid. */
 
 export type LonLat = [number, number];
 
@@ -17,48 +17,6 @@ export function polylineKm(line: LonLat[]): number {
   let km = 0;
   for (let i = 1; i < line.length; i++) km += haversineKm(line[i - 1], line[i]);
   return km;
-}
-
-function perpDist(p: LonLat, a: LonLat, b: LonLat): number {
-  // Planar distance in degrees, longitude scaled by cos(lat): good enough for simplification.
-  const k = Math.cos(a[1] * RAD);
-  const ax = a[0] * k,
-    ay = a[1],
-    bx = b[0] * k,
-    by = b[1],
-    px = p[0] * k,
-    py = p[1];
-  const dx = bx - ax,
-    dy = by - ay;
-  const len2 = dx * dx + dy * dy;
-  if (len2 === 0) return Math.hypot(px - ax, py - ay);
-  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
-  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
-}
-
-/** Douglas-Peucker, iterative. Tolerance in degrees of latitude. */
-export function simplify(line: LonLat[], tol: number): LonLat[] {
-  if (line.length <= 2) return line.slice();
-  const keep = new Uint8Array(line.length);
-  keep[0] = keep[line.length - 1] = 1;
-  const stack: [number, number][] = [[0, line.length - 1]];
-  while (stack.length) {
-    const [i, j] = stack.pop()!;
-    let maxD = 0,
-      idx = -1;
-    for (let k = i + 1; k < j; k++) {
-      const d = perpDist(line[k], line[i], line[j]);
-      if (d > maxD) {
-        maxD = d;
-        idx = k;
-      }
-    }
-    if (maxD > tol && idx > 0) {
-      keep[idx] = 1;
-      stack.push([i, idx], [idx, j]);
-    }
-  }
-  return line.filter((_, i) => keep[i] === 1);
 }
 
 export function round(line: LonLat[], digits = 4): LonLat[] {

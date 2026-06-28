@@ -1,13 +1,16 @@
 /**
  * Curated list of major Roman cities. `pleiades` is the title prefix looked up in the
  * Pleiades dump; `near` is an approximate position used to pick the right match (many
- * titles repeat, for example Mediolanum or Alexandria). Tier 1 cities are metro hubs.
+ * titles repeat, for example Mediolanum or Alexandria). `pid` pins the Pleiades place id when the
+ * title does not match the prefix (spellings like "Mediolan(i)um" or "Eburacum"). Tier 1 cities are
+ * metro hubs.
  */
 export interface CitySeed {
   id: string;
   latin: string;
   modern: string;
   pleiades: string;
+  pid?: string;
   near: [number, number];
   tier: 1 | 2;
 }
@@ -21,9 +24,9 @@ export const CITY_SEEDS: CitySeed[] = [
   { id: "alexandria", latin: "Alexandria", modern: "Alexandria", pleiades: "Alexandria", near: [29.91, 31.2], tier: 1 },
   { id: "antiochia", latin: "Antiochia", modern: "Antakya", pleiades: "Antiochia", near: [36.18, 36.22], tier: 1 },
   { id: "lugdunum", latin: "Lugdunum", modern: "Lyon", pleiades: "Lugdunum", near: [4.82, 45.76], tier: 1 },
-  { id: "mediolanum", latin: "Mediolanum", modern: "Milan", pleiades: "Mediolanum", near: [9.19, 45.46], tier: 1 },
+  { id: "mediolanum", latin: "Mediolanum", modern: "Milan", pleiades: "Mediolanum", pid: "383706", near: [9.19, 45.46], tier: 1 },
   { id: "treveri", latin: "Augusta Treverorum", modern: "Trier", pleiades: "Treveri", near: [6.64, 49.75], tier: 1 },
-  { id: "eboracum", latin: "Eboracum", modern: "York", pleiades: "Eboracum", near: [-1.08, 53.96], tier: 1 },
+  { id: "eboracum", latin: "Eboracum", modern: "York", pleiades: "Eboracum", pid: "89175", near: [-1.08, 53.96], tier: 1 },
   { id: "tarraco", latin: "Tarraco", modern: "Tarragona", pleiades: "Tarraco", near: [1.25, 41.12], tier: 1 },
   { id: "emerita", latin: "Emerita Augusta", modern: "Merida", pleiades: "Emerita Augusta", near: [-6.34, 38.92], tier: 1 },
   { id: "corduba", latin: "Corduba", modern: "Cordoba", pleiades: "Corduba", near: [-4.78, 37.88], tier: 2 },
@@ -32,10 +35,18 @@ export const CITY_SEEDS: CitySeed[] = [
   { id: "ephesus", latin: "Ephesus", modern: "Selcuk", pleiades: "Ephesus", near: [27.34, 37.94], tier: 1 },
   { id: "aquileia", latin: "Aquileia", modern: "Aquileia", pleiades: "Aquileia", near: [13.37, 45.77], tier: 1 },
   { id: "sirmium", latin: "Sirmium", modern: "Sremska Mitrovica", pleiades: "Sirmium", near: [19.61, 44.97], tier: 1 },
-  { id: "colonia", latin: "Colonia Agrippina", modern: "Cologne", pleiades: "Colonia Agrippinensis", near: [6.96, 50.94], tier: 1 },
+  {
+    id: "colonia",
+    latin: "Colonia Agrippina",
+    modern: "Cologne",
+    pleiades: "Colonia Agrippinensis",
+    pid: "108751",
+    near: [6.96, 50.94],
+    tier: 1,
+  },
   { id: "massilia", latin: "Massilia", modern: "Marseille", pleiades: "Massalia", near: [5.38, 43.3], tier: 2 },
   { id: "hierosolyma", latin: "Hierosolyma", modern: "Jerusalem", pleiades: "Hierosolyma", near: [35.23, 31.78], tier: 2 },
-  { id: "ancyra", latin: "Ancyra", modern: "Ankara", pleiades: "Ankyra", near: [32.86, 39.94], tier: 1 },
+  { id: "ancyra", latin: "Ancyra", modern: "Ankara", pleiades: "Ankyra", pid: "619103", near: [32.86, 39.94], tier: 1 },
   { id: "caesarea", latin: "Caesarea Maritima", modern: "Caesarea", pleiades: "Caesarea", near: [34.89, 32.5], tier: 2 },
   { id: "gades", latin: "Gades", modern: "Cadiz", pleiades: "Gades", near: [-6.29, 36.53], tier: 2 },
   { id: "burdigala", latin: "Burdigala", modern: "Bordeaux", pleiades: "Burdigala", near: [-0.58, 44.84], tier: 1 },
@@ -48,7 +59,15 @@ export const CITY_SEEDS: CitySeed[] = [
   { id: "arelate", latin: "Arelate", modern: "Arles", pleiades: "Arelate", near: [4.63, 43.68], tier: 2 },
   { id: "augustodunum", latin: "Augustodunum", modern: "Autun", pleiades: "Augustodunum", near: [4.3, 46.95], tier: 2 },
   { id: "mogontiacum", latin: "Mogontiacum", modern: "Mainz", pleiades: "Mogontiacum", near: [8.27, 50.0], tier: 1 },
-  { id: "augusta_vind", latin: "Augusta Vindelicum", modern: "Augsburg", pleiades: "Augusta Vindelicorum", near: [10.9, 48.37], tier: 1 },
+  {
+    id: "augusta_vind",
+    latin: "Augusta Vindelicum",
+    modern: "Augsburg",
+    pleiades: "Augusta Vindelicorum",
+    pid: "118580",
+    near: [10.9, 48.37],
+    tier: 1,
+  },
   { id: "vindobona", latin: "Vindobona", modern: "Vienna", pleiades: "Vindobona", near: [16.37, 48.21], tier: 2 },
   { id: "carnuntum", latin: "Carnuntum", modern: "Petronell", pleiades: "Carnuntum", near: [16.86, 48.11], tier: 1 },
   { id: "aquincum", latin: "Aquincum", modern: "Budapest", pleiades: "Aquincum", near: [19.05, 47.56], tier: 2 },
@@ -63,24 +82,32 @@ export const CITY_SEEDS: CitySeed[] = [
   { id: "ariminum", latin: "Ariminum", modern: "Rimini", pleiades: "Ariminum", near: [12.57, 44.06], tier: 1 },
   { id: "genua", latin: "Genua", modern: "Genoa", pleiades: "Genua", near: [8.93, 44.41], tier: 2 },
   { id: "salona", latin: "Salona", modern: "Solin", pleiades: "Salona", near: [16.48, 43.54], tier: 2 },
-  { id: "nicomedia", latin: "Nicomedia", modern: "Izmit", pleiades: "Nikomedeia", near: [29.92, 40.77], tier: 2 },
+  { id: "nicomedia", latin: "Nicomedia", modern: "Izmit", pleiades: "Nikomedeia", pid: "511337", near: [29.92, 40.77], tier: 2 },
   { id: "tarsus", latin: "Tarsus", modern: "Tarsus", pleiades: "Tarsus", near: [34.9, 36.92], tier: 2 },
   { id: "caesarea_capp", latin: "Caesarea Mazaca", modern: "Kayseri", pleiades: "Mazaka", near: [35.48, 38.72], tier: 1 },
   { id: "damascus", latin: "Damascus", modern: "Damascus", pleiades: "Damascus", near: [36.31, 33.51], tier: 2 },
   { id: "palmyra", latin: "Palmyra", modern: "Tadmur", pleiades: "Palmyra", near: [38.27, 34.55], tier: 2 },
   { id: "bostra", latin: "Bostra", modern: "Bosra", pleiades: "Bostra", near: [36.48, 32.52], tier: 2 },
-  { id: "pelusium", latin: "Pelusium", modern: "Tell el-Farama", pleiades: "Pelousion", near: [32.55, 31.04], tier: 2 },
-  { id: "cyrene", latin: "Cyrene", modern: "Shahhat", pleiades: "Kyrene", near: [21.86, 32.82], tier: 2 },
+  { id: "pelusium", latin: "Pelusium", modern: "Tell el-Farama", pleiades: "Pelousion", pid: "727192", near: [32.55, 31.04], tier: 2 },
+  { id: "cyrene", latin: "Cyrene", modern: "Shahhat", pleiades: "Kyrene", pid: "373778", near: [21.86, 32.82], tier: 2 },
   { id: "leptis", latin: "Leptis Magna", modern: "Khoms", pleiades: "Lepcis Magna", near: [14.29, 32.64], tier: 1 },
   { id: "caesarea_maur", latin: "Caesarea", modern: "Cherchell", pleiades: "Iol Caesarea", near: [2.2, 36.61], tier: 1 },
   { id: "tingis", latin: "Tingis", modern: "Tangier", pleiades: "Tingi", near: [-5.81, 35.78], tier: 2 },
   { id: "lambaesis", latin: "Lambaesis", modern: "Tazoult", pleiades: "Lambaesis", near: [6.26, 35.49], tier: 2 },
   { id: "caesaraugusta", latin: "Caesaraugusta", modern: "Zaragoza", pleiades: "Caesaraugusta", near: [-0.88, 41.65], tier: 1 },
-  { id: "asturica", latin: "Asturica Augusta", modern: "Astorga", pleiades: "Asturica Augusta", near: [-6.06, 42.46], tier: 2 },
+  {
+    id: "asturica",
+    latin: "Asturica Augusta",
+    modern: "Astorga",
+    pleiades: "Asturica Augusta",
+    pid: "236352",
+    near: [-6.06, 42.46],
+    tier: 2,
+  },
   { id: "olisipo", latin: "Olisipo", modern: "Lisbon", pleiades: "Olisipo", near: [-9.14, 38.71], tier: 2 },
   { id: "deva", latin: "Deva", modern: "Chester", pleiades: "Deva", near: [-2.89, 53.19], tier: 2 },
   { id: "camulodunum", latin: "Camulodunum", modern: "Colchester", pleiades: "Camulodunum", near: [0.9, 51.89], tier: 2 },
-  { id: "durovernum", latin: "Durovernum", modern: "Canterbury", pleiades: "Durovernum", near: [1.08, 51.28], tier: 2 },
+  { id: "durovernum", latin: "Durovernum", modern: "Canterbury", pleiades: "Durovernum", pid: "79439", near: [1.08, 51.28], tier: 2 },
   { id: "gesoriacum", latin: "Gesoriacum", modern: "Boulogne", pleiades: "Gesoriacum", near: [1.61, 50.73], tier: 2 },
   { id: "samarobriva", latin: "Samarobriva", modern: "Amiens", pleiades: "Samarobriva", near: [2.3, 49.89], tier: 2 },
   { id: "divodurum", latin: "Divodurum", modern: "Metz", pleiades: "Divodurum", near: [6.18, 49.12], tier: 2 },
@@ -89,8 +116,16 @@ export const CITY_SEEDS: CitySeed[] = [
   { id: "ravenna", latin: "Ravenna", modern: "Ravenna", pleiades: "Ravenna", near: [12.2, 44.42], tier: 2 },
   { id: "syracusae", latin: "Syracusae", modern: "Syracuse", pleiades: "Syrakousai", near: [15.29, 37.07], tier: 2 },
   { id: "pergamon", latin: "Pergamum", modern: "Bergama", pleiades: "Pergamon", near: [27.18, 39.13], tier: 2 },
-  { id: "trapezus", latin: "Trapezus", modern: "Trabzon", pleiades: "Trapezous", near: [39.72, 41.0], tier: 2 },
+  { id: "trapezus", latin: "Trapezus", modern: "Trabzon", pleiades: "Trapezous", pid: "857359", near: [39.72, 41.0], tier: 2 },
   { id: "melitene", latin: "Melitene", modern: "Malatya", pleiades: "Melitene", near: [38.35, 38.4], tier: 2 },
   { id: "philippopolis", latin: "Philippopolis", modern: "Plovdiv", pleiades: "Philippopolis", near: [24.75, 42.15], tier: 2 },
-  { id: "hadrianopolis", latin: "Hadrianopolis", modern: "Edirne", pleiades: "Hadrianopolis", near: [26.56, 41.68], tier: 2 },
+  {
+    id: "hadrianopolis",
+    latin: "Hadrianopolis",
+    modern: "Edirne",
+    pleiades: "Hadrianopolis",
+    pid: "501428",
+    near: [26.56, 41.68],
+    tier: 2,
+  },
 ];

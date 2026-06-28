@@ -16,7 +16,7 @@ DARMC 2008: 7,154 lines, 190,492 km. Itiner-e 2025: 14,769 segments, 298,961 km.
 
 ## 4. Putting 15,000 roads on a static site
 
-The phase 1 Folium pages inline the GeoJSON: 5 MB per page. For the app: Douglas-Peucker simplification (tolerance about 90 m), coordinates rounded to 4 decimals (about 10 m), short property names. Result: 7.8 MB of JSON, 1.9 MB gzipped. Lesson: name the files `.json`, not `.geojson`; some static hosts do not compress unknown types. Next step if needed: PMTiles, one file served with HTTP range requests.
+The phase 1 Folium pages inline the GeoJSON: 5 MB per page. A first version simplified the roads (Douglas-Peucker, about 90 m) and rounded to 4 decimals: 7.8 MB of JSON, 1.9 MB gzipped, but lines up to 88 m off the source, enough to miss a dirt track on a satellite view. The app now keeps the source geometry (6 decimals, about 0.1 m) and short property names: 25.4 MB, 8.0 MB gzipped. Simplifying at 1 to 2 m would only save 2%: the vertices are real detail. `scripts/check_web_geometry.py` redoes the reprojection with pyproj and compares every vertex with the source, both ways. Lesson: name the files `.json`, not `.geojson`; some static hosts do not compress unknown types. Next step if size matters: PMTiles, one file served with HTTP range requests.
 
 ## 5. Turning lines into a graph
 

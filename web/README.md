@@ -46,7 +46,13 @@ src/
 scripts/    data download, copy of the phase 1 Folium maps for the gallery
 ```
 
-Data files in `public/data` (generated, not in git): `itinere.json` 7.8 MB (1.9 MB gzip), `graph.json`, `metrics.json`, `metro.json`, `harvard.json` (loaded only by the compare mode), `land.json`, `cities.json`.
+Data files in `public/data` (generated, not in git): `itinere.json` 25.4 MB (8.0 MB gzip, full resolution: no simplification, 6 decimals), `graph.json`, `metrics.json`, `metro.json`, `harvard.json` (loaded only by the compare mode), `land.json`, `cities.json`.
+
+Check that the app data has no drift from the sources (independent reprojection with pyproj, every vertex compared both ways, 1 m tolerance), from the repo root after `npm run data`:
+
+```bash
+uv run python scripts/check_web_geometry.py
+```
 
 ## Data and credits
 

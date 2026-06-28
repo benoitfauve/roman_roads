@@ -16,7 +16,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import proj4 from "proj4";
 import * as shapefile from "shapefile";
-import { haversineKm, polylineKm, PointGrid, resample, round, simplify, type LonLat } from "./geo.ts";
+import { haversineKm, polylineKm, PointGrid, resample, round, type LonLat } from "./geo.ts";
 import { CITY_SEEDS } from "./cities.ts";
 import { brandes, dijkstra, Graph, pathTo, rng, UnionFind } from "../src/lib/graph.ts";
 import { buildMetro } from "./metro.ts";
@@ -29,6 +29,9 @@ mkdirSync(OUT, { recursive: true });
 
 const t0 = Date.now();
 const log = (...a: unknown[]): void => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a);
+// Output geometry is the source geometry: no simplification, 6 decimals (about 0.1 m), so roads
+// line up with satellite basemaps at any zoom. Checked by scripts/check_web_geometry.py.
+const DIGITS = 6;
 const write = (name: string, obj: unknown): void => {
   const s = JSON.stringify(obj);
   writeFileSync(resolve(OUT, name), s);
@@ -248,9 +251,10 @@ interface City {
 const cities: City[] = [];
 for (const c of CITY_SEEDS) {
   const pref = c.pleiades.toLowerCase();
-  let best: PleiadesRow | null = null,
+  let best: PleiadesRow | null = c.pid ? (pleiades.find((r) => r.id === c.pid) ?? null) : null,
     bestKm = 60;
-  for (const r of pleiades) {
+  if (c.pid && !best) log(`  city ${c.id}: Pleiades id ${c.pid} not found`);
+  for (const r of best ? [] : pleiades) {
     const names = r.title
       .toLowerCase()
       .split("/")
@@ -274,8 +278,8 @@ for (const c of CITY_SEEDS) {
     latin: c.latin,
     modern: c.modern,
     tier: c.tier,
-    lon: +pos[0].toFixed(4),
-    lat: +pos[1].toFixed(4),
+    lon: +pos[0].toFixed(DIGITS),
+    lat: +pos[1].toFixed(DIGITS),
     node: hit.v,
     snapKm: +hit.km.toFixed(2),
     pleiades: best ? best.id : null,
@@ -639,7 +643,7 @@ const roadFeatures = segs.map((s, i) => ({
     per: s.period ?? undefined,
     km: +s.km.toFixed(2),
   },
-  geometry: { type: "LineString", coordinates: round(simplify(s.line, 0.0008), 4) },
+  geometry: { type: "LineString", coordinates: round(s.line, DIGITS) },
 }));
 write("itinere.json", { type: "FeatureCollection", features: roadFeatures });
 
@@ -648,12 +652,12 @@ write("harvard.json", {
   features: hvLines.map((h) => ({
     type: "Feature",
     properties: { m: h.major ? 1 : 0, s: h.source || undefined, c: h.certain ? 1 : 0 },
-    geometry: { type: "LineString", coordinates: round(simplify(h.line, 0.0008), 4) },
+    geometry: { type: "LineString", coordinates: round(h.line, DIGITS) },
   })),
 });
 
 write("graph.json", {
-  nodes: nodes.map((p) => [+p[0].toFixed(4), +p[1].toFixed(4)]),
+  nodes: nodes.map((p) => [+p[0].toFixed(DIGITS), +p[1].toFixed(DIGITS)]),
   a: ea,
   b: eb,
   km: segs.map((s) => +s.km.toFixed(3)),
@@ -675,7 +679,7 @@ write("land.json", {
       .map((poly) => ({
         type: "Feature",
         properties: {},
-        geometry: { type: "Polygon", coordinates: poly.map((ring) => round(simplify(ring as LonLat[], 0.01), 3)) },
+        geometry: { type: "Polygon", coordinates: poly.map((ring) => round(ring as LonLat[], DIGITS)) },
       }));
   }),
 });
