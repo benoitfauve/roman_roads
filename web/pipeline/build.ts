@@ -441,8 +441,8 @@ const nodeBetw = new Float64Array(G.n);
 cNodes.forEach((v, i) => (nodeBetw[v] = bc.node[i]));
 log("betweenness done");
 
-// Same betweenness with walking time as the cost: Tobler's hiking function (1993),
-// v = 6 exp(-3.5 |s + 0.05|) km/h, s = gradient from the segment's average slope.
+// Same betweenness with the cost used by Pazout et al. (2026): walking time from Tobler's hiking
+// function v = 6 exp(-3.5 |s + 0.05|) km/h, s = gradient from the segment's average slope.
 const toblerHours = segs.map((s) => s.km / (6 * Math.exp(-3.5 * Math.abs(Math.tan((s.slope * Math.PI) / 180) + 0.05))));
 const cwT = cSegs.map((chain) => chain.reduce((acc, e) => acc + toblerHours[e], 0));
 const CGT = new Graph({ nodeCount: cNodes.length, a: ca, b: cb, w: cwT });

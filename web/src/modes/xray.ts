@@ -86,7 +86,7 @@ export const xrayMode: Mode = {
         segmented(
           [
             { value: "b", label: "Cost: passability" },
-            { value: "bt", label: "Cost: Tobler walking time" },
+            { value: "bt", label: "Cost: Tobler (as in the paper)" },
           ],
           "b",
           (v) => {
@@ -95,7 +95,7 @@ export const xrayMode: Mode = {
           },
         ),
         para(
-          `Two cost models for the same graph: Itiner-e's passability factor, or walking time from Tobler's hiking function on each segment's average slope. Rank correlation between the two road rankings: ${m.toblerVsPassabilitySpearman ?? "n/a"} (Spearman). Rome ranks #${rome?.betweennessToblerRank ?? "?"} with Tobler.`,
+          `Two cost models for the same graph: Itiner-e's passability factor, or walking time from Tobler's hiking function on each segment's average slope, the cost used by Pažout et al. (2026). Rank correlation between the two road rankings: ${m.toblerVsPassabilitySpearman ?? "n/a"} (Spearman). Rome ranks #${rome?.betweennessToblerRank ?? "?"} with Tobler.`,
         ),
         h(
           "div",
@@ -110,7 +110,7 @@ export const xrayMode: Mode = {
           ),
         ),
         para(
-          'Betweenness = share of all shortest road paths that pass through a road or junction (Brandes algorithm, exact, on the 8,300-junction graph after contracting chains of two-way nodes, cost = length / passability). Rome sits at the end of a peninsula: many roads arrive, few routes pass through. The Balkan corridor (Sirmium, Singidunum, Naissus, Serdica) carries the traffic between east and west, and Constantinople is on it. Sea routes are not in this graph, which is what made Rome reachable in practice.',
+          'Betweenness = share of all shortest road paths that pass through a road or junction (Brandes algorithm, exact, on the 8,300-junction graph after contracting chains of two-way nodes, cost = length / passability). Rome sits at the end of a peninsula: many roads arrive, few routes pass through. The Balkan corridor (Sirmium, Singidunum, Naissus, Serdica) carries the traffic between east and west, and Constantinople is on it. Sea routes are not in this graph, which is what made Rome reachable in practice. Compare with Pažout, Brughmans, de Soto et al. (2026, <a href="https://www.nature.com/articles/s41467-026-75453-3">Nature Communications</a>): same data, a similar graph (10,516 nodes, 14,901 edges, 13 components; here 9,905, 14,801, 13), but travel time from the Tobler hiking function where this uses the Itiner-e passability factor. Their top path runs along the Mediterranean coasts and through Byzantium, Philippopolis, Serdica and Aquileia; Antioch, Ancyra, Byzantium and Corinth beat Rome, and Rome is not even on the busiest road in Italy (the Adriatic coast). The picture here agrees in broad strokes.',
         ),
       ),
       panelSection(
