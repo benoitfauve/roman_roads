@@ -98,7 +98,10 @@ const itKm = segs.reduce((s, x) => s + x.km, 0);
 log(`Itiner-e total ${itKm.toFixed(0)} km`);
 
 // ---------------------------------------------------------------- graph (snap endpoints)
-const SNAP_KM = 0.15;
+// Road ends closer than 20 m become one junction. The source draws junctions as shared end points,
+// but a few are missed by metres (13 m at Singidunum, which 1 m would cut off the Danube road);
+// 150 m also merged ends that may be separate on purpose. Notebook 02 measures the gaps.
+const SNAP_KM = 0.02;
 const nodeGrid = new PointGrid<number>(0.01);
 const nodes: LonLat[] = [];
 function nodeFor(p: LonLat): number {

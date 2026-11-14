@@ -83,7 +83,7 @@ def main() -> int:
     it_xy = coords_of(it.geometry)
     results.append(report("itinere.json", app_lines("itinere.json"), it_xy))
 
-    # graph nodes are road ends (first end seen within the 150 m snap), so each must be a source vertex
+    # graph nodes are road ends (first end seen within the 20 m snap), so each must be a source vertex
     nodes = np.array(
         json.loads((APP / "graph.json").read_text(encoding="utf-8"))["nodes"], dtype=float
     )
