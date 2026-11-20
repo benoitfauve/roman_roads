@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Viae: how it works</title>
+    <meta
+      name="description"
+      content="How the Viae map of Roman roads is made: two Python notebooks on the data, web maps made with Folium, the glow picture, the alignment of 2008 and 2025 roads, and the pipeline behind the web app."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #07080b;
+        --panel: #0c0e13;
+        --line: #262a35;
+        --text: #e9edf5;
+        --muted: #9aa3b5;
+        --gold: #f5c04a;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.6 Inter,
+          system-ui,
+          sans-serif;
+      }
+      a {
+        color: var(--gold);
+      }
+      header,
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+      header {
+        padding-top: 24px;
+      }
+      .back {
+        font-size: 13px;
+      }
+      h1 {
+        font:
+          700 30px Cinzel,
+          serif;
+        color: var(--gold);
+        letter-spacing: 0.08em;
+        margin: 6px 0 6px;
+      }
+      h2 {
+        font:
+          700 20px Cinzel,
+          serif;
+        color: var(--gold);
+        letter-spacing: 0.05em;
+        margin: 48px 0 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .lead {
+        color: var(--muted);
+        max-width: 760px;
+      }
+      nav.toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        font-size: 14px;
+        margin: 14px 0 0;
+      }
+      figure {
+        margin: 18px 0;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      figure img {
+        width: 100%;
+        display: block;
+      }
+      .webmap iframe {
+        width: 100%;
+        height: 480px;
+        border: 0;
+        display: block;
+      }
+      figcaption {
+        padding: 10px 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .pair figure {
+        margin: 0;
+      }
+      code {
+        font-size: 0.92em;
+        color: #f3e2b5;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        margin: 12px 0;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      footer {
+        max-width: 960px;
+        margin: 60px auto 0;
+        padding: 16px 16px 40px;
+        color: var(--muted);
+        font-size: 13px;
+        border-top: 1px solid var(--line);
+      }
+      @media (max-width: 700px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="back" href="./">Back to the map</a>
+      <h1>How it works</h1>
+      <p class="lead">
+        The map is built from two datasets of Roman roads drawn 17 years apart. This page is the learning side of the project: what two
+        Python notebooks show about the data, with the region around Paris as the running example, and how the glow is made. A small Node
+        pipeline then turns the newer dataset into the files the map loads.
+      </p>
+      <nav class="toc" aria-label="Sections">
+        <a href="#basics">1. Map data basics</a>
+        <a href="#paris">2. The region near Paris</a>
+        <a href="#glow">3. The glow</a>
+        <a href="#alignment">4. Alignment</a>
+        <a href="#app">5. From notebooks to the map</a>
+        <a href="#sources">Notebooks and data</a>
+      </nav>
+    </header>
+
+    <main>
+      <h2 id="basics">1. Map data basics</h2>
+      <p>
+        <code>geopandas.read_file</code> turns a shapefile into a table where each row is a road and one column holds its shape. The numbers
+        in that column are not degrees: the file says how to read them. The 2008 DARMC file, the data of the first reproduction, is in a
+        Lambert projection on the 1950 European datum. Reading it the wrong way, or measuring in the wrong projection, gives visible errors:
+      </p>
+      <ul>
+        <li>ignoring the 1950 datum moves a point by 168 m;</li>
+        <li>
+          the whole network measures 256,007 km in Web Mercator, the projection of map tiles, but 190,635 km on the ellipsoid
+          (<code>pyproj.Geod</code>);
+        </li>
+        <li>a 100 km buffer drawn in Web Mercator at Paris covers only 0.43 of the real area.</li>
+      </ul>
+
+      <h2 id="paris">2. The region near Paris</h2>
+      <p>
+        This is the learning area of the project: a subsample of the data small enough to check by eye, with a busy network (5,546 km of
+        2025 roads, 3,044 km of 2008 ones) and the La Maladrerie crossing of section 4. A 100 km circle around Lutetia (Paris), Autricum
+        (Chartres) and Cenabum (Orleans), drawn in Lambert-93 so the 100 km are real, cuts the roads (<code>clip</code>): 100 DARMC lines,
+        3,044 km. <code>contextily</code> puts OpenStreetMap under them in a picture; <code>folium</code> makes the same clip a web map. In
+        the web map, the glow is the browser drawing each road four times, wide and faint first, thin and bright last, so it stays sharp at
+        every zoom.
+      </p>
+      <div class="pair">
+        <figure>
+          <a href="how/paris_region_osm.jpg"
+            ><img src="how/paris_region_osm.jpg" alt="DARMC Roman roads around Paris, Chartres and Orleans on OpenStreetMap" loading="lazy"
+          /></a>
+          <figcaption>DARMC 2008 with contextily. Map &copy; OpenStreetMap contributors.</figcaption>
+        </figure>
+        <figure class="webmap">
+          <iframe src="how/paris_region_darmc.html" title="Web map: DARMC roads near Paris in the glow style" loading="lazy"></iframe>
+          <figcaption>The same clip with Folium: four line passes. <a href="how/paris_region_darmc.html">Open full screen</a>.</figcaption>
+        </figure>
+      </div>
+
+      <h2 id="glow">3. The glow</h2>
+      <p>
+        There is no glow function. A short script (<code>scripts/glow.py</code>) draws the whole network six times with Matplotlib, wide and
+        faint first, thin and bright last, then blurs the picture with Pillow and mixes it back for a softer halo. The colours and widths
+        were tuned by eye.
+      </p>
+      <figure>
+        <a href="how/itinere_golden_glow.jpg"
+          ><img src="how/itinere_golden_glow.jpg" alt="Itiner-e road network as golden lines on black" loading="lazy"
+        /></a>
+        <figcaption>Itiner-e 2025, six line passes in Matplotlib.</figcaption>
+      </figure>
+      <figure>
+        <a href="how/itinere_soft_glow.jpg"
+          ><img src="how/itinere_soft_glow.jpg" alt="The same network with a soft blurred halo" loading="lazy"
+        /></a>
+        <figcaption>The same picture, Gaussian blur (radius 10) blended 40 / 60 with the sharp one.</figcaption>
+      </figure>
+
+      <h2 id="alignment">4. Alignment: the crossing at La Maladrerie</h2>
+      <p>
+        At La Maladrerie (Orgeres-en-Beauce), the road from Orleans to Chartres crosses the road from Chateaudun to Allaines. Both datasets
+        have the crossing. Measured from today's crossing on OpenStreetMap (the D927 meets the D3.9 and D153.4), the 2025 crossing
+        (Itiner-e) is 4 m away and the 2008 one (DARMC) 3.4 km away.
+      </p>
+      <figure>
+        <a href="how/maladrerie_crossing.jpg"
+          ><img src="how/maladrerie_crossing.jpg" alt="The crossing at La Maladrerie in both datasets, on OpenStreetMap" loading="lazy"
+        /></a>
+        <figcaption>Left, 10 km across; right, 800 m across. Star: today's crossing. Map &copy; OpenStreetMap contributors.</figcaption>
+      </figure>
+      <p>
+        <b>Why is DARMC off?</b> Its lines here were traced from a 1:1,000,000 atlas, where 1 mm of paper is 1 km on the ground. Not a
+        software error: ignoring the file's datum would move points by about 170 m, not kilometres.
+      </p>
+      <p>
+        <b>Is Itiner-e right, then?</b> Its authors located the roads with modern and historical maps and aerial and satellite photographs;
+        here its lines run on today's roads. Both roads at this crossing are "Conjectured" (88% of Itiner-e is): located from a regional
+        study, with lower spatial accuracy and no stated figure. Only "Certain" segments (7%) come with one: within 50 m in mountains, 200 m
+        in the plains. So the crossing most likely lies under the modern one; it has not been excavated there.
+      </p>
+      <figure class="webmap">
+        <iframe src="how/alignment_overlay.html" title="Web map: DARMC 2008 and Itiner-e 2025 near Paris" loading="lazy"></iframe>
+        <figcaption>
+          Both datasets as layers (Folium); the marker is today's crossing at La Maladrerie.
+          <a href="how/alignment_overlay.html">Open full screen</a>.
+        </figcaption>
+      </figure>
+      <p>
+        <b>No drift in the map.</b> A check script redoes the reprojection with an independent library and compares every vertex of the
+        map's files with the source, both ways: the largest gap is 0.075 m.
+      </p>
+
+      <h2 id="app">5. From notebooks to the map</h2>
+      <p>The map itself does not run Python. A pipeline in Node (<code>web/pipeline</code>) runs once at build time:</p>
+      <ol>
+        <li>reads Itiner-e, DARMC, Pleiades (ancient places) and Natural Earth (coastlines);</li>
+        <li>reprojects with proj4 and keeps the full source geometry (6 decimals, about 0.1 m);</li>
+        <li>
+          builds the road network: road ends within 20 m become one junction, a road end touching the middle of another road splits it;
+        </li>
+        <li>computes travel times (Dijkstra), betweenness (Brandes), bridges (Tarjan) and what happens when roads are cut;</li>
+        <li>writes the JSON files that the map loads with MapLibre.</li>
+      </ol>
+      <p>Each mode of the map shows one of these: <a href="./">open the map</a>.</p>
+
+      <h2 id="sources">Notebooks and data</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Notebook</th>
+              <th>Shows</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <a href="https://github.com/benoitfauve/roman_roads/blob/main/notebooks/01_map_data_basics.ipynb">01. Map data basics</a>
+              </td>
+              <td>reading, coordinate systems, lengths and buffers, the Paris region, a Folium web map (sections 1 and 2)</td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://github.com/benoitfauve/roman_roads/blob/main/notebooks/02_2025_data_and_alignment.ipynb"
+                  >02. 2025 data and alignment</a
+                >
+              </td>
+              <td>the 2025 roads, La Maladrerie, segment certainty, 2008 and 2025 on one web map (section 4)</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/benoitfauve/roman_roads/blob/main/scripts/glow.py">scripts/glow.py</a></td>
+              <td>the full-network glow pictures (section 3)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Licence</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Itiner-e, static version 2024: de Soto, Pažout, Brughmans et al. (2025), Scientific Data,
+                <a href="https://doi.org/10.5281/zenodo.17122148">doi:10.5281/zenodo.17122148</a>
+              </td>
+              <td>CC BY 4.0</td>
+            </tr>
+            <tr>
+              <td>
+                DARMC Roman Road Network (2008): McCormick et al., Harvard Dataverse,
+                <a href="https://doi.org/10.7910/DVN/TI0KAU">doi:10.7910/DVN/TI0KAU</a>
+              </td>
+              <td>CC BY-NC 3.0</td>
+            </tr>
+            <tr>
+              <td>Pleiades gazetteer of ancient places</td>
+              <td>CC BY 3.0</td>
+            </tr>
+            <tr>
+              <td>Natural Earth coastlines</td>
+              <td>public domain</td>
+            </tr>
+            <tr>
+              <td>OpenStreetMap tiles</td>
+              <td>&copy; OpenStreetMap contributors, ODbL</td>
+            </tr>
+            <tr>
+              <td>Terrarium elevation tiles (Mapzen, AWS open data)</td>
+              <td>open, with source attribution</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The first, 2025 round of this project (DARMC glow renders and Folium maps) is on the <a href="gallery.html">phase 1 page</a>.</p>
+    </main>
+    <footer>Independent personal project, born out of curiosity rather than domain expertise.</footer>
+  </body>
+</html>

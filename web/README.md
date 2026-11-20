@@ -43,7 +43,10 @@ src/
   lib/graph.ts  CSR graph, Dijkstra, Brandes, union-find, seeded PRNG (shared by pipeline and app)
   modes/*.ts    one file per mode
   canvas.ts     pan / zoom canvas for the warp, metro and Peutinger modes
-scripts/    data download, copy of the phase 1 Folium maps for the gallery
+scripts/    data download; copy of the previews and Folium maps for the gallery and how-it-works pages
+index.html         the app
+gallery.html       phase 1 renders
+how-it-works.html  the learning page: map data basics, glow, alignment, the pipeline
 ```
 
 Data files in `public/data` (generated, not in git): `itinere.json` 25.4 MB (8.0 MB gzip, full resolution: no simplification, 6 decimals), `graph.json`, `metrics.json`, `metro.json`, `harvard.json` (loaded only by the compare mode), `land.json`, `cities.json`.
