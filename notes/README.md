@@ -4,11 +4,11 @@ Short notes, one technique each, written while building the phase 1 notebooks an
 
 ## 1. Reading a shapefile
 
-A shapefile is several files with the same base name: `.shp` geometry, `.shx` index, `.dbf` attributes, `.prj` coordinate system, `.sbn` / `.sbx` spatial index. GeoPandas reads them all from the `.shp` path. Lesson: always read the `.prj`. The DARMC 2008 file is in Lambert conformal conic on the ED50 datum, not in degrees; ignoring the datum shift moves everything by about 100 m. Code: `web/pipeline/build.ts` (Harvard section), `notebooks/phase1_01_geopandas_basics.ipynb`.
+A shapefile is several files with the same base name: `.shp` geometry, `.shx` index, `.dbf` attributes, `.prj` coordinate system, `.sbn` / `.sbx` spatial index. GeoPandas reads them all from the `.shp` path. Lesson: always read the `.prj`. The DARMC 2008 file is in Lambert conformal conic on the ED50 datum, not in degrees; ignoring the datum shift moves a vertex near Rome by 168 m. Code: `web/pipeline/build.ts` (Harvard section), `notebooks/01_map_data_basics.ipynb`.
 
 ## 2. Making a neon glow
 
-Draw every road several times, wide and faint first, thin and bright last. Matplotlib: four `plot` passes with decreasing linewidth and increasing alpha. Pillow: rasterise the wide passes, Gaussian blur, composite under a sharp core. WebGL (MapLibre): four line layers on one source with `line-blur`, widths interpolated with zoom. Lesson: on a dark background, two passes already give most of the effect; the extra passes are for the halo at low zoom. Code: `web/src/map.ts` (`GLOW_PASSES`), `notebooks/phase1_02_golden_glow.ipynb`.
+Draw every road several times, wide and faint first, thin and bright last. Matplotlib: six `plot` passes with decreasing linewidth and increasing alpha. Pillow: rasterise the wide passes, Gaussian blur, composite under a sharp core. WebGL (MapLibre): four line layers on one source with `line-blur`, widths interpolated with zoom. Lesson: on a dark background, two passes already give most of the effect; the extra passes are for the halo at low zoom. Code: `web/src/map.ts` (`GLOW_PASSES`), `scripts/glow.py` (`PASSES`).
 
 ## 3. Comparing two datasets 17 years apart
 

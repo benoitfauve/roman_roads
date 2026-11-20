@@ -162,7 +162,9 @@ venv.bak/
 *.html
 # ...except the small previews, the light interactive maps and the web app pages
 !examples/phase1/previews/*.jpg
+!examples/previews/*.jpg
 !examples/phase1/interactive/*.html
+!examples/maps/*.html
 !web/*.html
 # the Python template ignores lib/; the web app keeps its code in web/src/lib
 !web/src/lib/
@@ -194,3 +196,6 @@ examples/phase1/interactive/roman_roads_full_*.html
 
 # Headless notebook runs (scripts/nbconvert_headless.sh)
 *.executed.ipynb
+
+# Local scratch: files kept aside, not part of the project
+tmp/
