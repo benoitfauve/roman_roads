@@ -4,7 +4,7 @@
 
 This project started when I saw the [Roads of the Roman Empire map](https://brilliantmaps.com/roads-of-the-roman-empire/) by @researchremora and wondered: how do you create that striking glowing effect? Where does the data come from?
 
-In here: two short notebooks where I learnt to read and draw the data in Python, a script for the glow pictures, and Viae (`web/`, on GitHub Pages), a web map with eleven views of the network and a page on how it works.
+In here: two short notebooks where I learnt to read and draw the data in Python, a script for the glow pictures, and [Viae](https://benoitfauve.github.io/roman_roads/) (`web/`, on GitHub Pages), a web map with eleven views of the network and a page on how it works.
 
 ![The Roman road network as glowing lines](examples/previews/itinere_soft_glow.jpg)
 
@@ -29,6 +29,10 @@ The full-network glow pictures come from `scripts/glow.py` (`uv run python scrip
 The first notebooks (`phase1_*`, January to May 2026) are in the git history.
 
 ## Viae, the web app
+
+Live at [benoitfauve.github.io/roman_roads](https://benoitfauve.github.io/roman_roads/).
+
+![Viae, the 2008 vs 2025 mode: DARMC 2008 on the left, Itiner-e 2025 on the right](examples/previews/viae_2008_vs_2025.jpg)
 
 Viae is an interactive map of the 2025 road network (Itiner-e) in the browser, built with MapLibre and TypeScript in [`web/`](web/). Unlike the notebooks, it was mostly built by AI, with some human supervision and checks (for example, that the map keeps the source geometry). It has eleven modes:
 
