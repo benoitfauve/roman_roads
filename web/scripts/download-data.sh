@@ -2,6 +2,7 @@
 # Downloads the raw datasets used by the web pipeline into ../data (kept out of git).
 # Sources and licences: see ../DATA_SOURCES.md and the About dialog of the app.
 set -euo pipefail
+mkdir -p "$(dirname "$0")/../../data"
 cd "$(dirname "$0")/../../data"
 UA="viae-data-script (github.com/benoitfauve/roman_roads)"
 
