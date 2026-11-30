@@ -24,14 +24,14 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Cache raw datasets
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data
           key: raw-data-${{ hashFiles('web/scripts/download-data.sh') }}
@@ -41,7 +41,7 @@ jobs:
       - run: npm run data:download
       - run: npm run data
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
           path: web/dist
@@ -55,4 +55,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
